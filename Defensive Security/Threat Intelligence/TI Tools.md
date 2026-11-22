@@ -15,7 +15,7 @@ OSINT threat intelligence tools are used to enrich an *IOC* during triage. They 
 
 1. Look up the hash reputation.
 	- How many engines flag it on [VirusTotal](https://www.virustotal.com/gui/home/search)? A few generic detections (`Generic`, `Heuristic`, `ML`) is weak evidence. Named family detections from several major vendors is strong evidence.
-	- Do vendors agree on a family name? Use it to pull reports from [[#Abuse.ch|MalwareBazaar and ThreatFox]].
+	- Do vendors agree on a family name? Look it up on [Malpedia](https://malpedia.caad.fkie.fraunhofer.de/) for aliases, actors, and reports, and use it to pull samples and IOCs from [[#Abuse.ch|MalwareBazaar and ThreatFox]].
 	- Is it signed by a trusted publisher, or a known legitimate binary? A legit binary running from an unusual path is still suspicious.
 2. Check the file's history.
 	- When was it *first seen*? A sample first seen right before your alert suggests a new or targeted sample.
@@ -41,6 +41,11 @@ OSINT threat intelligence tools are used to enrich an *IOC* during triage. They 
 **[Hybrid-Analysis](https://hybrid-analysis.com/)**
 - This is a [[Malware]] behavior analysis website that gives information on network requests, [[Domain Name System (DNS)]], hosts, [[MITRE ATT&CK]] mapping, indicators, files, and processes, and more.
 - Used for [[Dynamic Analysis]].
+
+**[Malpedia](https://malpedia.caad.fkie.fraunhofer.de/)**
+- An encyclopedia of [[Malware]] families run by Fraunhofer FKIE. It's organized by family, not by IOC.
+- Each family page has a description, its *aliases* from different vendors, the threat actors linked to it, a curated list of reports, and [[YARA]] rules.
+- Used after a hash lookup returns a family name. It ties vendor names together (one vendor's name for a family vs. another's) and gives you the family's background and its reports.
 
 **MalwareBazaar, ThreatFox, YARAify** - [[#Abuse.ch]]
 
