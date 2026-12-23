@@ -60,4 +60,8 @@ Access Check: Replicating Directory Changes
 - We can filter for this in the `Message` property of the event log with ID `4662`.
 - Check out [[Splunk Attack Specific Queries#Detecting DCSync]]
 
+When `4662` auditing is not enabled, the network pattern on the source host can still point to DCSync.
+- Replication runs over *DRSUAPI*, an RPC interface, so the tool first contacts the RPC endpoint mapper on [[Port]] `135` of the DC, then a high dynamic port (e.g. `49667`).
+- A [[Sysmon]] Event ID 3 pattern of `135` then a high port to a DC, from a process that isn't a DC service (like a renamed `mimikatz.exe`), is a strong lead to confirm with `4662`.
+
 ---

@@ -49,3 +49,15 @@ Using [[Address Resolution Protocol (ARP)]] reconnaissance, by viewing the ARP c
 Using `nltest /domain_trusts` to enumerate the [[Trees, Forests, and Trusts#Trust Relationships|Trust Relationships]], which allows for accessing of resources across domains.
 
 ---
+### Reconnaissance using PowerView
+
+*PowerView* is a PowerShell script from the *PowerSploit* framework that enumerates [[Active Directory]] over [[Lightweight Directory Access Protocol (LDAP)]]: users, groups, computers, admin rights, sessions and trusts.
+- It runs entirely inside `powershell.exe`, so it spawns none of the telling child processes like `net.exe`.
+- Its LDAP filters are listed in [[BloodHound#Detecting Bloodhound Usage]].
+
+Detecting it from endpoint logs:
+- [[Sysmon]] Event ID 1: `powershell.exe` started with `-ExecutionPolicy Unrestricted` or `Bypass`, so an unsigned script can load.
+- Sysmon Event ID 3: repeated connections from `powershell.exe` to a [[Domain Controller]] on [[Port]] `389`. A user's PowerShell has no normal reason to query LDAP directly.
+- PowerShell script block logging (Event ID `4104`) records the cmdlet names, like `Get-NetUser` or `Get-DomainUser`.
+
+---

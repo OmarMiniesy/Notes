@@ -4,35 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "7a02c064934d6890",
+        "id": "b69b2c0a5023eb3c",
         "type": "tabs",
         "children": [
           {
-            "id": "0c5e6b31b1de4e82",
+            "id": "b53c87d38472dc79",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Defensive Security/Malware Analysis/Assembly/x86 Architecture.md",
+                "file": "Offensive Security/Windows Security/Password Spraying.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "x86 Architecture"
-            }
-          },
-          {
-            "id": "6e82c9f49d2a7002",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "Defensive Security/Malware Analysis/Assembly/Registers & Instructions.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Registers & Instructions"
+              "title": "Password Spraying"
             }
           }
         ]
@@ -94,8 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 351.68182373046875,
-    "collapsed": true
+    "width": 239.60528564453125
   },
   "right": {
     "id": "eafe5f208f14d357",
@@ -209,12 +194,14 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "0c5e6b31b1de4e82",
+  "active": "b53c87d38472dc79",
   "lastOpenFiles": [
+    "Defensive Security/Security Info & Events Mgmt/Splunk/Splunk Investigation Methodology.md",
+    "Windows/Windows OS/Windows Event ID Gotchas.md",
     "Defensive Security/Malware Analysis/Assembly/Registers & Instructions.md",
+    "Offensive Security/Red Teaming/Operation Security (OPSEC).md",
     "Defensive Security/Malware Analysis/Assembly/x86 Architecture.md",
     "Defensive Security/Malware Analysis/Assembly",
-    "Defensive Security/Security Info & Events Mgmt/Splunk/Splunk Investigation Methodology.md",
     "Defensive Security/Security Info & Events Mgmt/Splunk/Splunk Attack Specific Queries.md",
     "Defensive Security/Threat Intelligence/TI Tools.md",
     "Defensive Security/Security Info & Events Mgmt/Splunk/Splunk Processing Language (SPL).md",
@@ -236,9 +223,7 @@
     "Defensive Security/DFIR/DFIR.md",
     "Defensive Security/DFIR/Disk Forensics.md",
     "Defensive Security/Useful Resources.md",
-    "Defensive Security/Security Operations/Threat Hunting.md",
     "Untitled",
-    "JavaScript/React Native/React Native.md",
     "Cribl/Cribl Edge/pics/Better Practices, 4.png",
     "Cribl/Cribl Edge/pics/Edge, 2.png",
     "Cribl/Cribl Edge/pics/Better Practices, 3.png",

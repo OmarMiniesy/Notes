@@ -20,6 +20,24 @@ This can be detected by observing the following [[Windows Events Log]] Event IDs
 > Checkout the [[Splunk Attack Specific Queries#Detecting Password Spraying]].
 
 ---
+### Confirming a Successful Spray
+
+A spray only becomes an incident if a guess worked, so the next step is to look for successful logons from the spraying source.
+- Search `4624` events from the same source IP, sorted by time ascending.
+- A Type 3 with no Type 10 after it is a valid credential that hasn't been used for a session yet. A Type 3 followed by Type 10 is an RDP foothold. Check out [[Windows Event ID Gotchas#RDP Logon Sequence]].
+
+> Attackers often spray name variations (`michaelwilliams`, `mwilliams`, `m.williams`) when they don't know the naming convention. Many distinct usernames that look like the same person is a strong spray signal.
+
+When grouping failed logons by source, count distinct usernames, not events:
+```spl
+index=<index> EventCode=4625
+| stats dc(TargetUserName) as unique_users, values(TargetUserName) as users by IpAddress
+| sort - unique_users
+```
+- `dc()` gives the number of different accounts tried.
+- `count(TargetUserName)` would count every failed event, so a brute force on one account would look the same as a spray.
+
+---
 ## Event IDs & Their Meaning
 
 ### Kerberos Events (logged on the DC)

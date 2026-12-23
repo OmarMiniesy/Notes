@@ -41,6 +41,9 @@ The *Sysinternals* tools are a compilation of over 70+ Windows-based tools. Each
 
 **PsExec** : Allows remote process execution with full interactivity.
 - This [link](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) has details on how to use it.
+- It copies a service binary (`PSEXESVC.exe`) to the target's `ADMIN$` share over [[Server Message Block (SMB)|SMB]], creates and starts a service from it, and talks to it through named pipes.
+- Attackers use it for lateral movement with stolen credentials, since it is signed by Microsoft and looks like admin activity.
+- Detect it through service creation on the target (System `7045`, Security `4697`) for `PSEXESVC`, and [[Sysmon]] Event ID 17/18 for the `\PSEXESVC` pipes.
 
 **Process Monitor (Procmon)**: Monitors the current processes, [[Windows Registry]], Network, and File System activity.
 - Captures a lot of events, so make sure to use `CTRL + E` to start/stop capturing when needed.

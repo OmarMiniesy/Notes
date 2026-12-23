@@ -64,6 +64,7 @@ index="main" sourcetype="WinEventLog:Sysmon" | stats count by EventCode
 - [Sysmon Event ID 7 - Image loaded](https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90007): Allows us to track `dll` loads, which is handy in detecting DLL hijacks.
 - [Sysmon Event ID 8 - CreateRemoteThread](https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90008): Potentially aids in identifying injected threads. While remote threads can be created legitimately, if an attacker misuses this API, we can potentially trace their rogue process and what they injected into.
 - [Sysmon Event ID 10 - ProcessAccess](https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90010): Useful for spotting remote code injection and memory dumping, as it records when handles on processes are made.
+	- A `TargetImage` of `lsass.exe` with `GrantedAccess` `0x1010` (`PROCESS_QUERY_LIMITED_INFORMATION` + `PROCESS_VM_READ`) is the classic signature of Mimikatz `sekurlsa::logonpasswords` reading credentials from memory. See [[Windows Processes#`lsass.exe`|lsass.exe]].
 - [Sysmon Event ID 11 - FileCreate](https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90011): With many files being created frequently due to updates, downloads, etc., it might be challenging to aim our hunt directly here. However, these events can be beneficial in correlating or identifying a file's origins later.
 - [Sysmon Event ID 12 - RegistryEvent (Object create and delete)](https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90012) & [Sysmon Event ID 13 - RegistryEvent (Value Set)](https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90013): While numerous events take place here, many registry events can be malicious, and with a good idea of what to look for, hunting here can be fruitful.
 - [Sysmon Event ID 15 - FileCreateStreamHash](https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90015): Relates to file streams and the "Mark of the Web" pertaining to external downloads from a browser.
@@ -73,5 +74,27 @@ index="main" sourcetype="WinEventLog:Sysmon" | stats count by EventCode
 	-  When you see `::ffff:` in logs, **just strip it** to get the [[IP]]v4 address.
 - [Sysmon Event ID 23 - FileDelete](https://www.ultimatewindowssecurity.com/securitylog/encyclopedia/event.aspx?eventid=90023): Monitors file deletions, which can provide insights into whether a threat actor cleaned up their malware, deleted crucial files, or possibly attempted a ransomware attack.
 - [Sysmon Event ID 25 - ProcessTampering (Process image change)](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon): Alerts on behaviors such as process herpadering, acting as a mini AV alert filter.
+- [Sysmon Event ID 29 - FileExecutableDetected](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon): Logs when a new file with a PE header is written to disk, with its hashes. Much quieter than Event ID 11 for spotting dropped tools, and it catches executables saved under a misleading extension.
+
+---
+### Investigation Gotchas
+
+Use `UtcTime` to order events, not the SIEM's event time.
+- `UtcTime` is when Sysmon saw the action happen, always in UTC.
+- The SIEM timestamp (e.g. Splunk `_time`) is whatever time the ingestion pipeline extracted, and filters like `earliest=` apply to it in the analyst's timezone. Expect an offset between the two.
+
+Not every event uses the same field names for the acting process.
+- Event ID 10 (ProcessAccess) uses `SourceImage`, `SourceProcessId` and `SourceUser` for the actor, and `TargetImage` for the process being accessed.
+- A filter on `User` or `Image` silently drops every Event ID 10. Filter on both (`User` OR `SourceUser`) and merge the fields with `coalesce`, see [[Splunk Processing Language (SPL)#Shaping Results for Investigations]].
+
+> `OriginalFileName` exposes renamed tools. It comes from the PE version info compiled into the binary (Event ID 1 and 7), so a `BackupRunner.exe` still reports `mimikatz.exe`. Compare it with the `Image` name whenever an unknown executable shows up.
+
+Process IDs are reused, process GUIDs are not.
+- A PID is only unique on one host while the process is alive, so pivoting on `ProcessId` over a long window can mix in unrelated processes.
+- `ProcessGuid` and `ParentProcessGuid` are unique per process. Prefer them for building a process tree over long windows.
+
+Noise to filter out before building a timeline:
+- Event ID 13 with `Details="Binary Data"`: binary registry writes by normal software.
+- Sync and update agents like `OneDrive.exe`, and busy system processes like `spoolsv.exe` and `DrvInst.exe`.
 
 ---

@@ -30,5 +30,6 @@ To detect data exfiltration, host and network level indicators should be combine
 	- Removeable media events.
 	- Suspicious processes
 	- Many file reads
+	- Archives (`.zip`, `.7z`, `.rar`) created in staging paths like `C:\Users\Public` shortly before outbound transfers ([[MITRE ATT&CK]] *Archive Collected Data*, T1560).
 
 ---

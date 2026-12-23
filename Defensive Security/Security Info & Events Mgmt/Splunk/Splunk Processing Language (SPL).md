@@ -118,6 +118,47 @@ index="main" sourcetype="WinEventLog:Sysmon" EventCode=3 | stats count by _time,
 
 > The `chart` command can be used to visualize statistical operations. Instead of `stats`, use `chart`.
 
+##### Shaping Results for Investigations
+
+Data shipped by an Elastic agent (*Winlogbeat*) keeps its nested field names, like `winlog.event_data.TargetUserName` and `event.code`.
+- In `eval` and `where`, a field name containing dots or spaces must be wrapped in single quotes (`'event.code'`). Double quotes make it a string literal, so the comparison silently never matches.
+
+`rename` accepts wildcards, which flattens all the nested names at once:
+```spl
+| rename winlog.event_data.* AS *
+```
+- After this, `winlog.event_data.TargetUserName` is just `TargetUserName`.
+
+> `stats count(field)` counts the events where the field exists, not its unique values. Use `dc(field)` for a distinct count, e.g. how many different usernames one IP tried.
+
+`coalesce` returns the first non-null value, which merges fields that mean the same thing across event types:
+```spl
+| eval Image=coalesce(Image, SourceImage), ProcessId=coalesce(ProcessId, SourceProcessId)
+```
+- [[Sysmon]] Event ID 10 names its actor `SourceImage` while other events use `Image`. After this, one column covers both.
+
+`case` returns the value of the first condition that is true, which collapses many event-specific fields into one readable column:
+```spl
+| eval detail=case(
+    'event.code'="1",  "CMD: ".CommandLine,
+    'event.code'="3",  "NET: ".DestinationIp.":".DestinationPort,
+    'event.code'="11", "FILE: ".TargetFilename)
+```
+- `.` concatenates strings.
+- Events that match no condition get a null `detail`.
+
+`replace` does a regex substitution. This strips the directory from a path to keep only the executable name:
+```spl
+| eval Image=replace(Image, "^.*\\\\", "")
+```
+- `\\\\` in an SPL string becomes the regex `\\`, which matches one literal backslash. The greedy `.*` consumes everything up to the last one.
+
+Time can be bounded in the search itself with absolute timestamps:
+```spl
+index=main earliest="09/09/2024:17:00:21" latest="09/09/2024:18:00:00"
+```
+- The format is `%m/%d/%Y:%H:%M:%S`, applied to `_time` in the user's timezone.
+
+> `sort` returns at most 10,000 rows by default. `sort 0 <field>` removes the limit, which matters for timelines.
+
 ---
-
-

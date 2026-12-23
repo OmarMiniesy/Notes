@@ -78,12 +78,16 @@ Some *Autorun* keys that are used for persistence:
 	- `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders`
 	- `HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\User`
 
+Writes to these keys are logged by [[Sysmon]] Event ID 13 (registry value set), with the key in `TargetObject` and the payload path in `Details`.
+- When the write is done with `reg add`, Sysmon Event ID 1 also logs the full command line, and its parent shows which shell the attacker used.
+
 > The `Startup` folder can also be used. [[Malware]] can be added to that folder, and the program executes on startup. The parent process here is `explorer.exe`.
 
 Another technique for persistence is by using *scheduled tasks*, also called *Schtasks*.
 - These are tasks that reside in `C:\Windows\System32\Tasks`, and each task is saved as an [[XML]] file.
 - The [[XML]] file stores the creator, the task timing, the task trigger, and the path to the program to execute.
 - Scheduled task creation can be detected by using Event ID `4698` from [[Windows Events Log]] under Security.
+- [[Sysmon]] Event ID 1 catches the `schtasks /create` command line itself, which holds the task name (`/tn`) and the payload (`/tr`).
 - Look for malicious processes that have a parent process of `services.exe`.
 
 Another technique for persistence is by using *Services* which are used to enable software components to operate in the background without any user intervention.

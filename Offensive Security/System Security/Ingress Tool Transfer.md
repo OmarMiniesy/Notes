@@ -89,6 +89,7 @@ Detect this through command-line auditing and the network connections these bina
 - **Sysmon Event ID 3** (network connection): a connection made by `certutil.exe` is almost always malicious, since it has no business reaching the internet on a normal host.
 - **Sysmon Event ID 11** (file create): a new `.exe` written to a user-writable path (`Downloads`, `%TEMP%`, `%APPDATA%`) right after one of these processes ran.
 - **PowerShell script block logging (Event ID `4104`)**: catches `DownloadString`, `IEX`, and `Invoke-WebRequest` even when obfuscated.
+- Correlate Event ID 3 and Event ID 11 on the same `ProcessId`: an outbound connection followed seconds later by a new file from the same process is the download itself. User-writable staging paths like `C:\Windows\Temp` and `C:\Users\Public` are common destinations.
 - See [[Windows Forensics#PowerShell Investigation]] for the forensic side.
 
 ---
